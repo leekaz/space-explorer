@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer Chatbot - Ultimate Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a1e5e 0%, #2d5a8c 50%, #1a0033 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Starfield background effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 50px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 10px, #fff, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 0 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .chat-container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: linear-gradient(to bottom, rgba(15, 32, 80, 0.95), rgba(25, 50, 120, 0.95));
+            border-radius: 20px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5), 0 0 40px rgba(100, 150, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+            overflow: hidden;
+            border: 2px solid rgba(100, 150, 255, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #1a3a6e 0%, #0d1f45 100%);
+            color: #64d4ff;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(100, 150, 255, 0.3);
+        }
+        
+        .chat-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(100, 212, 255, 0.5);
+            letter-spacing: 1px;
+        }
+        
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            color: #a8d5ff;
+        }
+        
+        .disclaimer-banner {
+            background: rgba(255, 200, 0, 0.15);
+            color: #ffd966;
+            padding: 10px 15px;
+            font-size: 0.8rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 200, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 200, 0, 0.3);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(10, 20, 50, 0.4);
+            scroll-behavior: smooth;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            background: linear-gradient(to right, rgba(20, 80, 150, 0.8), rgba(30, 100, 180, 0.7));
+            padding: 15px 18px;
+            border-radius: 15px 15px 15px 5px;
+            box-shadow: 0 4px 15px rgba(100, 212, 255, 0.2);
+            line-height: 1.7;
+            font-size: 0.95rem;
+            color: #e8f4ff;
+            border-left: 4px solid #64d4ff;
+        }
+        
+        .bot-message ul {
+            margin: 10px 0 10px 20px;
+        }
+        
+        .bot-message li {
+            margin: 6px 0;
+        }
+        
+        .bot-message strong {
+            color: #64d4ff;
+            text-shadow: 0 0 5px rgba(100, 212, 255, 0.5);
+        }
+        
+        .did-you-know {
+            background: rgba(255, 200, 0, 0.2);
+            border-left: 4px solid #ffd966;
+            padding: 12px 14px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+            border: 1px solid rgba(255, 200, 0, 0.3);
+        }
+        
+        .did-you-know-title {
+            color: #ffd966;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .source-box {
+            background: rgba(10, 20, 50, 0.8);
+            border-left: 4px solid #64d4ff;
+            padding: 12px 14px;
+            margin-top: 12px;
+            border-radius: 0 8px 8px 0;
+            border: 1px solid rgba(100, 212, 255, 0.2);
+        }
+        
+        .source-box .source-title {
+            font-size: 0.8rem;
+            color: #a8d5ff;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .source-box a {
+            color: #64d4ff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: block;
+            padding: 3px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .source-box a:hover {
+            text-decoration: underline;
+            color: #fff;
+            text-shadow: 0 0 5px rgba(100, 212, 255, 0.5);
+        }
+        
+        .source-box .official-tag {
+            background: rgba(100, 212, 255, 0.3);
+            color: #64d4ff;
+            font-size: 0.7rem;
+            padding: 3px 6px;
+            border-radius: 3px;
+            margin-right: 5px;
+            border: 1px solid rgba(100, 212, 255, 0.5);
+        }
+        
+        .related-questions {
+            background: rgba(100, 212, 255, 0.1);
+            border-left: 4px solid #64d4ff;
+            padding: 12px 14px;
+            margin-top: 12px;
+            border-radius: 0 8px 8px 0;
+            border: 1px solid rgba(100, 212, 255, 0.2);
+        }
+        
+        .related-questions-title {
+            color: #64d4ff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .related-btn {
+            background: rgba(100, 150, 255, 0.15);
+            border: 1px solid rgba(100, 212, 255, 0.4);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #64d4ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 3px 0;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .related-btn:hover {
+            background: rgba(100, 212, 255, 0.3);
+            box-shadow: 0 0 10px rgba(100, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .quiz-box {
+            background: rgba(100, 212, 255, 0.15);
+            border-left: 4px solid #64d4ff;
+            padding: 12px 14px;
+            margin-top: 12px;
+            border-radius: 0 8px 8px 0;
+            border: 1px solid rgba(100, 212, 255, 0.2);
+        }
+        
+        .quiz-question {
+            color: #64d4ff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .quiz-option {
+            background: rgba(100, 150, 255, 0.15);
+            border: 1px solid rgba(100, 212, 255, 0.4);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #e8f4ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px 0;
+            display: block;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .quiz-option:hover {
+            background: rgba(100, 212, 255, 0.3);
+            box-shadow: 0 0 8px rgba(100, 212, 255, 0.3);
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 15px 15px 5px 15px;
+            margin-left: 15%;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+        
+        .quick-buttons {
+            padding: 12px 15px;
+            background: rgba(10, 20, 50, 0.6);
+            border-top: 1px solid rgba(100, 150, 255, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        
+        .quick-btn {
+            background: rgba(100, 150, 255, 0.15);
+            border: 1px solid rgba(100, 212, 255, 0.4);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #64d4ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .quick-btn:hover {
+            background: rgba(100, 212, 255, 0.3);
+            box-shadow: 0 0 10px rgba(100, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .chat-input-area {
+            padding: 12px 15px;
+            background: rgba(10, 20, 50, 0.6);
+            border-top: 1px solid rgba(100, 150, 255, 0.2);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid rgba(100, 150, 255, 0.3);
+            border-radius: 25px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+            background: rgba(30, 80, 150, 0.5);
+            color: #e8f4ff;
+        }
+        
+        .chat-input::placeholder {
+            color: rgba(168, 213, 255, 0.5);
+        }
+        
+        .chat-input:focus {
+            border-color: #64d4ff;
+            box-shadow: 0 0 10px rgba(100, 212, 255, 0.3);
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            border: 1px solid rgba(100, 212, 255, 0.4);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #64d4ff;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+            opacity: 0.8;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); opacity: 0.4; }
+            50% { transform: translateY(-5px); opacity: 1; }
+        }
+        
+        .footer-info {
+            background: rgba(10, 20, 50, 0.8);
+            padding: 8px 15px;
+            font-size: 0.7rem;
+            color: #a8d5ff;
+            text-align: center;
+            border-top: 1px solid rgba(100, 150, 255, 0.2);
+        }
+
+        .correct-answer {
+            background: rgba(40, 167, 69, 0.3) !important;
+            border-color: #28a745 !important;
+        }
+
+        .wrong-answer {
+            background: rgba(220, 53, 69, 0.3) !important;
+            border-color: #dc3545 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>🚀 Space Explorer Ultimate 🌌</h2>
+            <p>Learn, Quiz, and Explore with Science of Infinity</p>
+        </div>
+        
+        <div class="disclaimer-banner">
+            ✨ All information is for learning purposes. Check sources for latest space news!
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Welcome to Space Explorer Ultimate! 🌌 <br><br>
+                I'm here to help you discover amazing facts about space with:<br><br>
+                <ul>
+                    <li>📚 25+ space topics explained simply</li>
+                    <li>💡 "Did You Know?" fun facts</li>
+                    <li>🎯 Related questions to explore more</li>
+                    <li>🧠 Interactive quizzes to test your knowledge</li>
+                    <li>🔗 Links to Science of Infinity & NASA</li>
+                </ul>
+                👇 Click buttons or type your questions!
+            </div>
+        </div>
+        
+        <div class="quick-buttons">
+            <button class="quick-btn" onclick="sendQuickMessage('Tell me about planets')">🌍 Planets</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Jupiter moons')">🪐 Moons</button>
+            <button class="quick-btn" onclick="sendQuickMessage('What are stars')">⭐ Stars</button>
+            <button class="quick-btn" onclick="sendQuickMessage('What is a black hole')">🕳️ Black Holes</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Tell me about Mars')">🔴 Mars</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Space missions')">🛸 Missions</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Tell me about the moon')">🌙 Moon</button>
+            <button class="quick-btn" onclick="sendQuickMessage('What is exoplanet')">🌠 Exoplanets</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Tell me about ISS')">🔭 ISS</button>
+            <button class="quick-btn" onclick="sendQuickMessage('What is a nebula')">🌌 Nebulas</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Dwarf planets')">⚪ Dwarf Planets</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Saturn moons')">💍 Saturn Moons</button>
+        </div>
+        
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="userInput" placeholder="Ask me about space..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+        
+        <div class="footer-info">
+            Last updated: April 2026 | Sources: Science of Infinity, NASA, ESA, Hubble
+        </div>
+    </div>
+
+    <script>
+        // Did You Know facts
+        const didYouKnowFacts = [
+            "The Sun is so big that 1.3 million Earths could fit inside it!",
+            "A day on Venus is longer than a year on Venus!",
+            "Neutron star material: 1 teaspoon = weight of a mountain!",
+            "Light from the Sun takes 8 minutes to reach Earth!",
+            "Jupiter has a storm (Great Red Spot) bigger than Earth!",
+            "Saturn's rings are made of billions of ice and rock pieces!",
+            "The Moon is slowly moving away from Earth (3.8 cm per year)!",
+            "One Mars year = 687 Earth days!",
+            "You would weigh 38% on Mars compared to Earth!",
+            "The asteroid belt is mostly empty space (not crowded)!",
+            "A light-year = 9.5 trillion kilometers!",
+            "Pluto is smaller than Earth's moon!",
+            "The ISS orbits Earth every 90 minutes!",
+            "Black holes can have a temperature (Hawking Radiation)!",
+            "Some pulsars are more accurate than atomic clocks!",
+            "Betelgeuse could go supernova any time (within 100,000 years)!",
+            "There are more stars than grains of sand on Earth!",
+            "The Andromeda Galaxy is 2.5 million light-years away!",
+            "Aurora Borealis happens because of the Sun's wind!",
+            "Some exoplanets are made almost entirely of diamond!"
+        ];
+        
+        // Related questions for each topic
+        const relatedQuestions = {
+            'planets': ['Tell me about Mars', 'What are stars', 'Jupiter moons'],
+            'mars': ['Space missions', 'Tell me about planets', 'What is exoplanet'],
+            'black hole': ['What is a neutron star', 'Tell me about galaxies', 'What is dark matter'],
+            'stars': ['Tell me about the sun', 'What is a nebula', 'Tell me about galaxies'],
+            'moon': ['Tell me about planets', 'Aurora Borealis', 'Space missions'],
+            'mission': ['Tell me about ISS', 'Rockets', 'Tell me about the moon'],
+            'rocket': ['Space missions', 'Tell me about Mars', 'Exoplanet'],
+            'asteroid': ['Tell me about comets', 'Kuiper Belt', 'Dinosaurs'],
+            'sun': ['Tell me about stars', 'What is a solar flare', 'Aurora Borealis'],
+            'galaxy': ['Tell me about stars', 'What is dark matter', 'Universe'],
+            'nebula': ['What is star formation', 'Tell me about galaxies', 'Supernova'],
+            'exoplanet': ['Habitable zone', 'Tell me about planets', 'Kepler mission'],
+            'neutron star': ['What is a black hole', 'Pulsar', 'Supernova'],
+            'kuiper belt': ['Oort Cloud', 'Comets', 'Pluto'],
+            'oort cloud': ['Kuiper Belt', 'Comets', 'Solar System'],
+            'dark matter': ['Dark energy', 'Universe', 'Tell me about galaxies'],
+            'iss': ['Space missions', 'Astronauts', 'Tell me about Earth'],
+            'supernova': ['What is a neutron star', 'Black holes', 'Universe']
+        };
+        
+        // Quizzes
+        const quizzes = {
+            'planets': {
+                question: 'Which is the hottest planet in our Solar System?',
+                options: ['Mercury', 'Venus', 'Mars', 'Jupiter'],
+                correct: 1,
+                explanation: 'Venus is the hottest because of its thick atmosphere that traps heat!'
+            },
+            'mars': {
+                question: 'What is the name of the largest volcano on Mars?',
+                options: ['Mount Everest', 'Olympus Mons', 'Valles Marineris', 'Crater Valley'],
+                correct: 1,
+                explanation: 'Olympus Mons is 21 km high - the largest volcano in the Solar System!'
+            },
+            'black hole': {
+                question: 'Why is a black hole "black"?',
+                options: ['It is very cold', 'Light cannot escape it', 'It absorbs all colors', 'It is very far away'],
+                correct: 1,
+                explanation: 'The gravity is so strong that even light cannot escape!'
+            },
+            'stars': {
+                question: 'What color is the hottest star?',
+                options: ['Red', 'Yellow', 'Blue', 'Purple'],
+                correct: 2,
+                explanation: 'Blue stars are the hottest, while red stars are cooler!'
+            },
+            'moon': {
+                question: 'How many astronauts walked on the Moon?',
+                options: ['6', '8', '12', '15'],
+                correct: 2,
+                explanation: 'Apollo missions landed 12 astronauts on the Moon (1969-1972)!'
+            },
+            'sun': {
+                question: 'What is the Sun made of?',
+                options: ['73% Hydrogen, 25% Helium', '50% Hydrogen, 50% Helium', 'Mostly Iron', 'Mostly Oxygen'],
+                correct: 0,
+                explanation: 'The Sun is mostly hydrogen and helium - the lightest elements!'
+            },
+            'galaxy': {
+                question: 'How many stars are in the Milky Way?',
+                options: ['100 billion', '200 billion', '400 billion', '1 trillion'],
+                correct: 2,
+                explanation: 'The Milky Way has about 400 billion stars!'
+            },
+            'exoplanet': {
+                question: 'What is the habitable zone?',
+                options: ['Zone around a black hole', 'Where liquid water could exist', 'Zone with asteroids', 'Zone with comets'],
+                correct: 1,
+                explanation: 'The habitable zone is where temperatures allow liquid water to exist!'
+            }
+        };
+        
+        // Expert-reviewed space knowledge base
+        const responses = {
+            'planets': `<strong>🌍 Planets in Our Solar System</strong><br><br>
+<b>Rocky Planets (Inner):</b><br>
+• <b>Mercury</b> - Closest to the Sun, very hot, smallest planet<br>
+• <b>Venus</b> - Hottest planet with thick toxic atmosphere<br>
+• <b>Earth</b> - Our home! Only known planet with life<br>
+• <b>Mars</b> - Red planet, has huge volcanoes and canyons<br><br>
+<b>Gas & Ice Giants (Outer):</b><br>
+• <b>Jupiter</b> - Largest planet, has Great Red Spot storm<br>
+• <b>Saturn</b> - Famous for beautiful rings<br>
+• <b>Uranus</b> - Rotates on its side!<br>
+• <b>Neptune</b> - Farthest from Sun, very windy<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Planets Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-planets/" target="_blank"><span class="official-tag">NASA</span>NASA - Planets</a>
+</div>`,
+            
+            'mars': `<strong>🔴 Mars - The Red Planet</strong><br><br>
+<b>Basic Facts:</b><br>
+• Distance from Sun: ~228 million km<br>
+• Size: About half the size of Earth<br>
+• Red because of iron oxide (rust) on surface<br>
+• Has 2 moons: Phobos and Deimos<br>
+• Day length: 24 hours 37 minutes (almost like Earth!)<br><br>
+<b>Interesting Features:</b><br>
+• <b>Olympus Mons</b> - Largest volcano in Solar System (21 km high!)<br>
+• <b>Valles Marineris</b> - Canyon system bigger than Grand Canyon<br>
+• <b>Polar Ice Caps</b> - Water ice at north and south poles<br>
+• Very thin atmosphere (mostly CO2)<br><br>
+<b>Space Exploration:</b><br>
+• NASA Perseverance Rover - Searching for past life<br>
+• NASA Curiosity Rover - Studying Mars climate<br>
+• China's Zhurong Rover - Successfully landed 2021<br>
+• Future: Humans may visit Mars in 2030s-2040s<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Mars Videos</a>
+<a href="https://science.nasa.gov/mars/" target="_blank"><span class="official-tag">NASA</span>Mars Exploration</a>
+</div>`,
+            
+            'black hole': `<strong>🕳️ Black Holes - Explained!</strong><br><br>
+<b>What is a Black Hole?</b><br>
+• A region where gravity is SO strong that nothing can escape<br>
+• Not even light can escape! That's why they're "black"<br>
+• Forms when a massive star dies and collapses<br>
+• First photographed in 2019 by Event Horizon Telescope!<br><br>
+<b>Parts of a Black Hole:</b><br>
+• <b>Event Horizon</b> - The "point of no return"<br>
+• <b>Singularity</b> - The center with infinite density<br><br>
+<b>Types of Black Holes:</b><br>
+• <b>Stellar</b> - From dead stars (smaller, ~10 times Sun's mass)<br>
+• <b>Supermassive</b> - At galaxy centers (millions to billions of times Sun's mass)<br><br>
+<b>Mind-Bending Facts:</b><br>
+• Time moves DIFFERENTLY near a black hole!<br>
+• Spaghettification - objects get stretched like spaghetti<br>
+• Hawking Radiation - black holes slowly leak energy<br>
+• Our galaxy has a supermassive black hole at center!<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Black Hole Videos</a>
+<a href="https://science.nasa.gov/black-holes/" target="_blank"><span class="official-tag">NASA</span>Black Holes</a>
+</div>`,
+            
+            'stars': `<strong>⭐ Stars - Our Cosmic Suns</strong><br><br>
+<b>What are Stars?</b><br>
+• Huge balls of hot gas (mostly hydrogen and helium)<br>
+• Shine because they create energy through nuclear fusion<br>
+• Different sizes, colors, and brightness levels<br>
+• Universe has septillion (10^24) stars!<br><br>
+<b>Star Colors Tell Temperature:</b><br>
+• 🔵 Blue stars - Hottest (50,000+ K)<br>
+• ⚪ White stars - Very hot (8,000-10,000 K)<br>
+• 🟡 Yellow stars - Our Sun (5,500 K)<br>
+• 🔴 Red stars - Coolest (3,000-4,000 K)<br><br>
+<b>Brightest Stars in the Sky:</b><br>
+• <b>Sirius</b> - Brightest star (Dog Star)<br>
+• <b>Canopus</b> - Second brightest<br>
+• <b>Rigel & Betelgeuse</b> - In constellation Orion<br><br>
+<b>Star Life Cycle:</b><br>
+• Born in nebulas (gas clouds)<br>
+• Shine for billions of years<br>
+• End as red giants, white dwarfs, neutron stars, or black holes<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Stars Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-stars/" target="_blank"><span class="official-tag">NASA</span>All About Stars</a>
+</div>`,
+            
+            'moon': `<strong>🌙 The Moon - Earth's Companion</strong><br><br>
+<b>Basic Facts:</b><br>
+• Distance from Earth: ~384,400 km<br>
+• Diameter: About 1/4 size of Earth<br>
+• Age: ~4.5 billion years<br>
+• Orbits Earth every 27.3 days<br><br>
+<b>Why Does Moon Affect Earth?</b><br>
+• Gravity causes tides in our oceans<br>
+• Stabilizes Earth's tilt and climate<br>
+• Gradually moving away (3.8 cm per year)<br><br>
+<b>Moon Phases Explained:</b><br>
+• New Moon - Not visible<br>
+• Waxing Crescent - Growing crescent<br>
+• First Quarter - Half lit<br>
+• Full Moon - Fully lit<br>
+• Waning phases - Shrinking<br><br>
+<b>Moon Exploration:</b><br>
+• Apollo missions landed 12 astronauts (1969-1972)<br>
+• Neil Armstrong: "One small step for man..."<br>
+• New missions planned for near future (Artemis)<br>
+• Moon has impact craters and mountains<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Moon Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-the-moon/" target="_blank"><span class="official-tag">NASA</span>All About the Moon</a>
+</div>`,
+            
+            'mission': `<strong>🛸 Space Missions & Exploration</strong><br><br>
+<b>Historic Missions:</b><br>
+• <b>Apollo 11 (1969)</b> - First humans on the Moon<br>
+• <b>Voyager 1 & 2</b> - Exploring beyond our solar system (still active!)<br>
+• <b>Hubble Space Telescope</b> - Revolutionary space imaging since 1990<br>
+• <b>New Horizons</b> - Flew by Pluto and Kuiper Belt in 2015<br><br>
+<b>Current Mars Missions:</b><br>
+• <b>NASA Perseverance Rover</b> - Searching for past microbial life<br>
+• <b>NASA Curiosity Rover</b> - Studying Mars climate since 2012<br>
+• <b>China Zhurong Rover</b> - Successfully landed 2021<br><br>
+<b>International Space Station (ISS):</b><br>
+• Orbiting Earth every 90 minutes<br>
+• Scientists from many countries work together<br>
+• Humans have lived continuously since 1998<br>
+• Size of a football field!<br><br>
+<b>Future Missions:</b><br>
+• James Webb Space Telescope - Deepest space images<br>
+• NASA Artemis - Return humans to Moon<br>
+• Mars Human Mission - Coming in 2030s-2040s<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Space Missions</a>
+<a href="https://www.nasa.gov/missions/" target="_blank"><span class="official-tag">NASA</span>NASA Missions</a>
+</div>`,
+            
+            'rocket': `<strong>🚀 Rockets & Space Technology</strong><br><br>
+<b>How Rockets Work:</b><br>
+• Newton's Third Law: "Every action has reaction"<br>
+• Fuel burns and creates hot gases<br>
+• Gases push down, rocket pushes up!<br>
+• Needs thrust to overcome Earth's gravity<br><br>
+<b>Famous Rockets:</b><br>
+• <b>Saturn V</b> - Took Apollo astronauts to the Moon (1960s-70s)<br>
+• <b>Space Shuttle</b> - Reusable spacecraft (1981-2011)<br>
+• <b>SpaceX Falcon 9</b> - Modern reusable rocket<br>
+• <b>SpaceX Starship</b> - Future Mars missions<br>
+• <b>NASA SLS</b> - Super Heavy-Lift for Artemis<br><br>
+<b>Rocket Stages:</b><br>
+• <b>First Stage</b> - Biggest, lifts rocket off ground<br>
+• <b>Second Stage</b> - Gets into orbit<br>
+• <b>Third Stage</b> - Fine adjustments and deployment<br><br>
+<b>Cool Facts:</b><br>
+• Reusable rockets save money!<br>
+• Falcon 9 can land itself (amazing to watch!)<br>
+• Space exploration is becoming cheaper<br>
+• Race to make rockets more efficient<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Rocket Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-rockets/" target="_blank"><span class="official-tag">NASA</span>All About Rockets</a>
+</div>`,
+            
+            'asteroid': `<strong>☄️ Asteroids, Comets & Meteorites</strong><br><br>
+<b>Asteroids:</b><br>
+• Rocky objects orbiting the Sun<br>
+• Mostly between Mars and Jupiter (asteroid belt)<br>
+• Some are only a few meters across<br>
+• Largest: Ceres (940 km diameter)<br>
+• Scientists estimate millions of asteroids<br><br>
+<b>Comets:</b><br>
+• "Dirty snowballs" made of ice and dust<br>
+• Have long tails that point away from Sun<br>
+• Most famous: Halley's Comet (returns every 76 years)<br>
+• Last seen 1986, returns 2061<br>
+• Recently: Comet returning after 170,000 years!<br><br>
+<b>Meteorites:</b><br>
+• Pieces of asteroids that hit Earth<br>
+• Many meteorites come from the Moon and Mars!<br>
+• Scientists study them to learn about space<br>
+• Help us understand early Solar System<br><br>
+<b>Dinosaur Connection:</b><br>
+• ~66 million years ago, huge asteroid hit Earth<br>
+• Created extinction event that killed dinosaurs<br>
+• Impact crater still visible in Mexico (Chicxulub)<br>
+• Shows importance of tracking Near-Earth Objects<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Asteroids & Comets</a>
+<a href="https://spaceplace.nasa.gov/all-about-asteroids/" target="_blank"><span class="official-tag">NASA</span>Asteroids & Meteors</a>
+</div>`,
+            
+            'sun': `<strong>☀️ The Sun - Our Star</strong><br><br>
+<b>Basic Facts:</b><br>
+• Age: ~4.6 billion years<br>
+• Made of 73% hydrogen, 25% helium<br>
+• Surface temperature: ~5,500°C<br>
+• Core temperature: ~15 million°C<br>
+• Mass: 99.86% of entire Solar System!<br><br>
+<b>How the Sun Works:</b><br>
+• Nuclear fusion in the core<br>
+• Hydrogen atoms combine to make helium<br>
+• Releases massive amounts of energy<br>
+• This energy reaches Earth as light and heat<br><br>
+<b>Solar Features:</b><br>
+• <b>Sunspots</b> - Darker, cooler areas on surface<br>
+• <b>Solar Flares</b> - Sudden energy bursts<br>
+• <b>Solar Wind</b> - Stream of particles from Sun<br>
+• <b>Aurora Borealis</b> - Northern Lights caused by solar wind<br>
+• <b>Solar Cycles</b> - Activity increases/decreases every 11 years<br><br>
+<b>The Sun's Future:</b><br>
+• In ~5 billion years, becomes Red Giant<br>
+• Will expand and swallow Mercury, Venus, Earth<br>
+• Eventually becomes White Dwarf<br>
+• Then cools into Black Dwarf<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>The Sun Videos</a>
+<a href="https://science.nasa.gov/sun/" target="_blank"><span class="official-tag">NASA</span>The Sun</a>
+</div>`,
+            
+            'galaxy': `<strong>🌌 Galaxies - Islands of Stars</strong><br><br>
+<b>What is a Galaxy?</b><br>
+• A collection of billions of stars<br>
+• Held together by gravity<br>
+• Contains planets, asteroids, gas, and dust<br>
+• Universe has ~200 billion galaxies!<br>
+• Each galaxy has billions to trillions of stars<br><br>
+<b>Types of Galaxies:</b><br>
+• <b>Spiral</b> - Like our Milky Way, rotating disks<br>
+• <b>Elliptical</b> - Oval or egg-shaped<br>
+• <b>Irregular</b> - No clear shape<br>
+• <b>Lenticular</b> - Disk without arms<br><br>
+<b>Our Galaxy - The Milky Way:</b><br>
+• Spiral galaxy with ~400 billion stars<br>
+• Our Sun is just one small star<br>
+• Sun orbits galactic center every 225 million years<br>
+• About 100,000 light-years across<br>
+• Has supermassive black hole at center (Sagittarius A*)<br><br>
+<b>Nearest Galaxies:</b><br>
+• <b>Andromeda Galaxy</b> - 2.5 million light-years away<br>
+• <b>Magellanic Clouds</b> - Smaller, orbiting Milky Way<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Galaxies Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-galaxies/" target="_blank"><span class="official-tag">NASA</span>All About Galaxies</a>
+</div>`,
+            
+            'nebula': `<strong>🌌 Nebulas - Stellar Nurseries</strong><br><br>
+<b>What is a Nebula?</b><br>
+• Huge cloud of gas and dust in space<br>
+• Some nebulas are light-years across!<br>
+• "Nebula" means "cloud" in Latin<br>
+• Can be seen with telescopes<br><br>
+<b>Types of Nebulas:</b><br>
+• <b>Emission</b> - Glow because they emit light<br>
+• <b>Reflection</b> - Reflect light from nearby stars<br>
+• <b>Dark</b> - Block light from stars behind them<br>
+• <b>Planetary</b> - Shells left by dying stars<br><br>
+<b>Famous Nebulas:</b><br>
+• <b>Orion Nebula</b> - Visible to naked eye!<br>
+• <b>Crab Nebula</b> - Remnant of supernova<br>
+• <b>Horsehead Nebula</b> - Shaped like a horse head<br>
+• <b>Eagle Nebula</b> - Has "Pillars of Creation"<br><br>
+<b>Nebulas as Star Factories:</b><br>
+• Stars are BORN in nebulas<br>
+• Gravity pulls gas and dust together<br>
+• Heat and pressure start nuclear fusion<br>
+• New stars are formed!<br>
+• This is called "Star Formation"<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Nebula Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-nebulas/" target="_blank"><span class="official-tag">NASA</span>Nebulas</a>
+</div>`,
+            
+            'exoplanet': `<strong>🌠 Exoplanets - Worlds Beyond Earth</strong><br><br>
+<b>What are Exoplanets?</b><br>
+• Planets that orbit other stars<br>
+• Outside our Solar System<br>
+• Discovered starting in 1992<br>
+• Over 5,500 confirmed exoplanets now!<br>
+• New ones discovered every week<br><br>
+<b>How We Detect Them:</b><br>
+• <b>Transit Method</b> - Watch for brightness dip<br>
+• <b>Radial Velocity</b> - Star wobbles from planet's gravity<br>
+• <b>Direct Imaging</b> - Actually photograph them<br>
+• <b>Timing Variations</b> - Pulsar timing changes<br><br>
+<b>Types of Exoplanets:</b><br>
+• <b>Rocky/Terrestrial</b> - Like Earth<br>
+• <b>Super-Earths</b> - Between Earth and Jupiter<br>
+• <b>Gas Giants</b> - Like Jupiter<br>
+• <b>Hot Jupiters</b> - Giant planets very close to star<br>
+• <b>Rogue Planets</b> - Float through space with no star!<br><br>
+<b>The Habitable Zone:</b><br>
+• Where liquid water could exist<br>
+• NOT too hot, NOT too cold<br>
+• Scientists search for Earth-like planets here<br>
+• Proxima Centauri b might be habitable!<br><br>
+<b>Famous Exoplanet Missions:</b><br>
+• <b>Kepler Space Telescope</b> - Found 2,662 exoplanets<br>
+• <b>TESS</b> - Searching for more now<br>
+• <b>James Webb</b> - Studying exoplanet atmospheres<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Exoplanet Videos</a>
+<a href="https://exoplanetarchive.ipac.caltech.edu/" target="_blank"><span class="official-tag">NASA</span>Exoplanet Archive</a>
+</div>`,
+            
+            'neutron star': `<strong>⭐ Neutron Stars - Cosmic Lighthouses</strong><br><br>
+<b>What is a Neutron Star?</b><br>
+• Dead star that collapsed after supernova<br>
+• Made of neutrons packed incredibly tight<br>
+• Only 20 km across but VERY dense<br>
+• Teaspoon of neutron star material = mountain weight!<br><br>
+<b>Neutron Star Facts:</b><br>
+• Rotates extremely fast (up to 716 times per second!)<br>
+• Some visible as "pulsars" - pulse light as they spin<br>
+• Temperature: millions of degrees<br>
+• Gravity: 200 billion times stronger than Earth<br><br>
+<b>Pulsars:</b><br>
+• Neutron stars that emit beams of radiation<br>
+• Beam rotates like lighthouse beam<br>
+• We see pulses as it rotates toward us<br>
+• Some pulsars: incredibly regular timekeeping<br>
+• Used for navigation in space<br><br>
+<b>Magnetars:</b><br>
+• Neutron stars with EXTREME magnetic fields<br>
+• Strongest magnetic fields in universe<br>
+• Can distort atoms from light-years away!<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Neutron Stars</a>
+<a href="https://science.nasa.gov/pulsars/" target="_blank"><span class="official-tag">NASA</span>Pulsars & Neutron Stars</a>
+</div>`,
+            
+            'kuiper belt': `<strong>❄️ Kuiper Belt - Icy Region</strong><br><br>
+<b>What is the Kuiper Belt?</b><br>
+• Region of icy bodies beyond Neptune<br>
+• Extends 30 to 50 AU from Sun (AU = Earth-Sun distance)<br>
+• Contains millions of icy objects<br>
+• Much larger than asteroid belt<br><br>
+<b>Objects in Kuiper Belt:</b><br>
+• <b>Pluto</b> - Former 9th planet, now dwarf planet<br>
+• <b>Eris</b> - Even larger than Pluto!<br>
+• <b>Makemake</b> - Another dwarf planet<br>
+• <b>Haumea</b> - Egg-shaped dwarf planet<br>
+• Thousands of comets<br><br>
+<b>Why It Matters:</b><br>
+• Source of short-period comets (200 years or less)<br>
+• Contains leftover material from Solar System formation<br>
+• Help us understand early planets<br>
+• New Horizons spacecraft explored it!<br><br>
+<b>Pluto Fun Facts:</b><br>
+• Demoted to "dwarf planet" in 2006<br>
+• Smaller than Earth's moon!<br>
+• Has 5 moons (Charon is largest)<br>
+• Visited by New Horizons in 2015<br>
+• Surface has mountains, valleys, icy plains<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Kuiper Belt & Pluto</a>
+<a href="https://spaceplace.nasa.gov/all-about-pluto/" target="_blank"><span class="official-tag">NASA</span>All About Pluto</a>
+</div>`,
+            
+            'oort cloud': `<strong>☁️ Oort Cloud - The Cosmic Bubble</strong><br><br>
+<b>What is the Oort Cloud?</b><br>
+• Spherical shell of icy bodies surrounding our Solar System<br>
+• Extends to ~50,000 AU from Sun!<br>
+• That's more than 1,000 times Pluto's distance<br>
+• Never actually been observed (too far away)<br>
+• But evidence suggests it exists<br><br>
+<b>Size Perspective:</b><br>
+• Light from Sun takes 8 minutes to reach Earth<br>
+• Light takes 1.3 seconds to reach Pluto<br>
+• Light takes 1.5 YEARS to reach Oort Cloud!<br>
+• Edge of Oort Cloud is barely inside Sun's gravitational influence<br><br>
+<b>Contents of Oort Cloud:</b><br>
+• Estimated 1-2 TRILLION icy objects<br>
+• Mostly made of frozen methane, ammonia, water<br>
+• These are the source of long-period comets<br>
+• Some comets take 30 MILLION years to orbit Sun!<br><br>
+<b>How Comets Get Ejected:</b><br>
+• Gravity from passing stars disturbs Oort Cloud<br>
+• Icy bodies get knocked toward Sun<br>
+• They become visible comets<br>
+• Examples: Comets from millions of years ago<br><br>
+<b>Fascinating Facts:</b><br>
+• Oort Cloud is at edge of Sun's control<br>
+• Beyond Oort Cloud is interstellar space<br>
+• Shows how VAST the Solar System really is<br>
+• More material in Oort Cloud than in all planets combined!<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Oort Cloud Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-comets/" target="_blank"><span class="official-tag">NASA</span>Comets & Oort Cloud</a>
+</div>`,
+            
+            'dark matter': `<strong>⚫ Dark Matter - The Universe's Mystery</strong><br><br>
+<b>What is Dark Matter?</b><br>
+• Invisible matter that fills space<br>
+• We can't see it with telescopes<br>
+• But we know it's there from gravity effects<br>
+• Makes up 85% of matter in universe!<br>
+• Normal matter (stars, planets) = only 15%<br><br>
+<b>Evidence for Dark Matter:</b><br>
+• <b>Galaxy Rotation</b> - Galaxies spin too fast<br>
+• <b>Gravitational Lensing</b> - Light bends around clusters<br>
+• <b>Cosmic Microwave Background</b> - Temperature patterns<br>
+• Without dark matter, galaxies would fly apart!<br><br>
+<b>What Could Dark Matter Be?</b><br>
+• <b>WIMPs</b> - Weakly Interacting Massive Particles<br>
+• <b>Axions</b> - Hypothetical subatomic particles<br>
+• <b>Primordial Black Holes</b> - Very small black holes<br>
+• <b>Sterile Neutrinos</b> - Neutrinos that barely interact<br>
+• Scientists still don't know for sure!<br><br>
+<b>Dark Matter vs Dark Energy:</b><br>
+• <b>Dark Matter</b> - 27% of universe, pulls inward<br>
+• <b>Dark Energy</b> - 68% of universe, pushes outward<br>
+• <b>Normal Matter</b> - Only 5% of universe<br>
+• Together they make universe 100%<br><br>
+<b>How We're Searching:</b><br>
+• Underground detectors listening for particles<br>
+• Large Hadron Collider trying to create them<br>
+• Space telescopes observing gravitational effects<br>
+• Major physics puzzle of our time!<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Dark Matter & Energy</a>
+<a href="https://science.nasa.gov/universe/dark-matter/" target="_blank"><span class="official-tag">NASA</span>Dark Matter</a>
+</div>`,
+            
+            'iss': `<strong>🔭 International Space Station (ISS)</strong><br><br>
+<b>What is the ISS?</b><br>
+• Orbiting laboratory in space<br>
+• Size of a football field<br>
+• Orbits Earth every 90 minutes<br>
+• At altitude of ~400 km<br>
+• Travels at 28,000 km per hour!<br><br>
+<b>Who Built It?</b><br>
+• Partnership of NASA, ESA, Roscosmos, JAXA, CSA<br>
+• 15 nations involved<br>
+• Built from 1998 to 2011<br>
+• Cost: ~$150 billion (most expensive structure ever)<br>
+• Humans have lived continuously since 1998<br><br>
+<b>Life on the ISS:</b><br>
+• 6 astronauts living and working<br>
+• Missions last 3-6 months<br>
+• Conduct scientific experiments<br>
+• Study effects of microgravity<br>
+• Monitor Earth's climate and weather<br><br>
+<b>Scientific Research:</b><br>
+• Protein crystal growth<br>
+• Combustion and materials science<br>
+• Biology and biotechnology<br>
+• Earth observation<br>
+• Technology testing<br><br>
+<b>Space Tourism & Future:</b><br>
+• Can see ISS with naked eye at night!<br>
+• Space tourists have visited<br>
+• Will eventually be replaced<br>
+• Plans for commercial space stations<br>
+• Gateway to deep space exploration<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>ISS Videos</a>
+<a href="https://www.nasa.gov/station/" target="_blank"><span class="official-tag">NASA</span>International Space Station</a>
+</div>`,
+            
+            'supernova': `<strong>💥 Supernovas - Cosmic Explosions</strong><br><br>
+<b>What is a Supernova?</b><br>
+• Massive explosion of a star<br>
+• One of the most violent events in universe<br>
+• Can briefly outshine entire galaxies!<br>
+• Visible from very far away<br>
+• Creates new chemical elements<br><br>
+<b>Types of Supernovas:</b><br>
+• <b>Type Ia</b> - White dwarf steals from companion star<br>
+• <b>Type II</b> - Massive star core collapses<br>
+• Brightness can vary significantly<br>
+• Some leave neutron stars behind<br>
+• Some create black holes<br><br>
+<b>Famous Supernovas:</b><br>
+• <b>Crab Nebula</b> - Observed in 1054 AD<br>
+• <b>Cassiopeia A</b> - Relatively recent (1680)<br>
+• <b>Supernova 1987A</b> - Brightest in centuries<br>
+• <b>Tycho's Supernova</b> - Observed 1572<br><br>
+<b>Why Supernovas Matter:</b><br>
+• Created most elements heavier than iron<br>
+• Elements in our body come from supernovas!<br>
+• Help measure cosmic distances<br>
+• Show expansion of universe<br>
+• Lead to discovery of dark energy<br><br>
+<b>Next Supernova Near Earth?</b><br>
+• Betelgeuse might go supernova soon<br>
+• "Soon" = within next 100,000 years<br>
+• Would be spectacular in night sky<br>
+• Won't harm Earth (too far away)<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Supernova Videos</a>
+<a href="https://science.nasa.gov/universe/supernovas/" target="_blank"><span class="official-tag">NASA</span>Supernovas</a>
+</div>`,
+            
+            'aurora': `<strong>🌌 Aurora Borealis - Northern Lights</strong><br><br>
+<b>What Causes Aurora?</b><br>
+• Solar wind hits Earth's magnetic field<br>
+• Charged particles collide with atmosphere<br>
+• Creates beautiful light displays<br>
+• Mostly seen at high latitudes<br>
+• Best viewed in winter nights<br><br>
+<b>Aurora Types:</b><br>
+• <b>Aurora Borealis</b> - Northern Lights<br>
+• <b>Aurora Australis</b> - Southern Lights<br>
+• Both caused by same phenomenon<br>
+• Occur in ovals around north and south poles<br><br>
+<b>Colors of Aurora:</b><br>
+• 🟢 Green - Most common, from oxygen<br>
+• 🔴 Red - High altitude oxygen<br>
+• 🟣 Purple/Blue - From nitrogen<br>
+• Different altitudes = different colors<br><br>
+<b>Best Places to See:</b><br>
+• Alaska, Canada, Scandinavia<br>
+• Iceland, Greenland, Russia<br>
+• September-March best time<br>
+• Need clear, dark skies<br><br>
+<b>Fun Facts:</b><br>
+• No sound (though some claim to hear it)<br>
+• Ionosphere is 100+ km up<br>
+• Can last minutes to hours<br>
+• Increased during solar storms<br>
+• Astronauts see it from ISS!<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Aurora Videos</a>
+<a href="https://spaceplace.nasa.gov/all-about-auroras/" target="_blank"><span class="official-tag">NASA</span>Auroras</a>
+</div>`,
+            
+            'dwarf planet': `<strong>⚪ Dwarf Planets - Small Worlds</strong><br><br>
+<b>What is a Dwarf Planet?</b><br>
+• Planet-sized body that orbits the Sun<br>
+• Not massive enough to clear its orbit<br>
+• Has gravitational pull to shape itself<br>
+• 5 officially recognized dwarf planets<br><br>
+<b>The Five Dwarf Planets:</b><br>
+• <b>Pluto</b> - Most famous! (discovered 1930, reclassified 2006)<br>
+• <b>Eris</b> - Even MORE massive than Pluto!<br>
+• <b>Makemake</b> - Named after Easter Island god<br>
+• <b>Haumea</b> - Egg-shaped, rotates fast<br>
+• <b>Ceres</b> - In asteroid belt, largest asteroid<br><br>
+<b>Pluto - The Dwarf Planet Story:</b><br>
+• Discovered by Clyde Tombaugh in 1930<br>
+• Was the 9th planet for 76 years!<br>
+• Reclassified in 2006 (lots of protest!)<br>
+• Has 5 moons (biggest is Charon)<br>
+• New Horizons visited in 2015 - amazing photos!<br>
+• Heart-shaped features on surface<br>
+• Very cold (-390°F)<br><br>
+<b>Why Pluto Was Reclassified:</b><br>
+• Discovered many similar icy bodies<br>
+• Pluto is smaller than Earth's moon<br>
+• Different orbit than other planets<br>
+• Scientists needed new definition<br>
+• Now we have 8 planets + dwarf planets<br><br>
+<b>Fun Pluto Facts:</b><br>
+• One Pluto year = 248 Earth years!<br>
+• Sometimes orbits closer to Sun than Neptune<br>
+• Very tilted and unusual orbit<br>
+• Moon Charon is huge compared to Pluto<br>
+• They orbit each other like a dance!<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Pluto & Dwarf Planets</a>
+<a href="https://spaceplace.nasa.gov/all-about-pluto/" target="_blank"><span class="official-tag">NASA</span>Pluto & Dwarf Planets</a>
+</div>`,
+            
+            'jupiter moons': `<strong>🪐 Jupiter's Moons - A Mini Solar System</strong><br><br>
+<b>Jupiter's Moon System:</b><br>
+• Jupiter has 95 known moons!<br>
+• Most of any planet in Solar System<br>
+• 4 largest are "Galilean moons" (discovered by Galileo)<br>
+• Named after Greek mythology<br><br>
+<b>The Four Galilean Moons:</b><br>
+• <b>Io</b> - Most volcanically active body in Solar System!<br>
+  - Yellow and orange from sulfur<br>
+  - Over 500 active volcanoes<br>
+  - Sulfur geysers shoot 500 km high<br><br>
+• <b>Europa</b> - Icy moon with subsurface ocean<br>
+  - Smooth ice surface with cracks<br>
+  - Scientists think alien life might exist there!<br>
+  - Ocean under ice may be warmer than Earth's oceans<br><br>
+• <b>Ganymede</b> - Largest moon in Solar System<br>
+  - Bigger than the planet Mercury<br>
+  - Has its own magnetic field<br>
+  - Dark and light regions on surface<br><br>
+• <b>Callisto</b> - Heavily cratered moon<br>
+  - Oldest surface in Solar System<br>
+  - Looks like Swiss cheese!<br>
+  - Dark and icy<br><br>
+<b>Other Interesting Moons:</b><br>
+• <b>Amalthea</b> - Very irregular shape<br>
+• <b>Himalia</b> - Distant small moon<br>
+• Many small moons discovered recently<br><br>
+<b>Why Jupiter's Moons Matter:</b><br>
+• Help us understand moon formation<br>
+• Europa might have life!<br>
+• Io shows extreme geology<br>
+• Look like mini Solar System<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Jupiter & Its Moons</a>
+<a href="https://spaceplace.nasa.gov/all-about-jupiter/" target="_blank"><span class="official-tag">NASA</span>Jupiter & Moons</a>
+</div>`,
+            
+            'saturn moons': `<strong>💍 Saturn's Moons - Rings & World's</strong><br><br>
+<b>Saturn's Moon System:</b><br>
+• Saturn has 146 known moons!<br>
+• Second most of any planet<br>
+• Many are small and icy<br>
+• Some are inside the rings<br><br>
+<b>Major Moons:</b><br>
+• <b>Titan</b> - Second largest moon in Solar System<br>
+  - Has thick atmosphere (like Earth!)<br>
+  - Only moon with substantial atmosphere<br>
+  - Has lakes and seas of liquid methane<br>
+  - Cassini-Huygens visited and landed!<br>
+  - Might have life in its methane seas<br>
+  - Very cold (-179°C)<br><br>
+• <b>Enceladus</b> - Icy moon with geysers<br>
+  - Water geysers shoot from south pole<br>
+  - Has subsurface ocean like Europa<br>
+  - Very bright and reflective<br>
+  - Might have microbial life!<br><br>
+• <b>Iapetus</b> - Two-toned moon<br>
+  - One half dark, one half light<br>
+  - Huge ridge around equator<br>
+  - Looks like a yin-yang symbol<br><br>
+• <b>Rhea</b> - Large icy moon<br>
+• <b>Dione</b> - Has wispy terrain<br>
+• <b>Tethys</b> - Has huge impact crater<br>
+• <b>Mimas</b> - Looks like Death Star!<br><br>
+<b>Ring Moons:</b><br>
+• Small moons embedded in rings<br>
+• Help keep rings organized<br>
+• Act like "shepherds" for ring particles<br>
+• Constantly being discovered<br><br>
+<b>Why Saturn's Moons Are Cool:</b><br>
+• Titan has weather and geology<br>
+• Enceladus might have life<br>
+• Variety of moon types<br>
+• Help us understand Solar System<br><br>
+<div class="source-box">
+<div class="source-title">📌 Learn More:</div>
+<a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank"><span class="official-tag">Science of Infinity</span>Saturn & Its Moons</a>
+<a href="https://spaceplace.nasa.gov/all-about-saturn/" target="_blank"><span class="official-tag">NASA</span>Saturn & Moons</a>
+</div>`,
+            
+            'hello': `Hi there, space explorer! 👋 Welcome to the ultimate space learning experience! What would you like to discover today? 🚀`,
+            'hi': `Hey! 👋 Ready for cosmic adventures? I've got 25+ topics, quizzes, fun facts, and more! 🌌`,
+            'thanks': `You're welcome! Keep exploring and learning about this amazing universe! 🚀✨`
+        };
+        
+        function sendQuickMessage(message) {
+            document.getElementById('userInput').value = message;
+            sendMessage();
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            showTyping();
+            
+            setTimeout(() => {
+                const response = getBotResponse(message);
+                hideTyping();
+                addMessage(response, 'bot');
+            }, 600);
+        }
+        
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type === 'bot' ? 'bot-message' : 'user-message'}`;
+            messageDiv.innerHTML = text;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function showTyping() {
+            const container = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+        
+        function startQuiz(topic) {
+            const quiz = quizzes[topic];
+            if (!quiz) return;
+            
+            let quizHTML = `<div class="quiz-box">
+                <div class="quiz-question">❓ ${quiz.question}</div>`;
+            
+            quiz.options.forEach((option, index) => {
+                quizHTML += `<button class="quiz-option" onclick="checkAnswer(${index}, ${quiz.correct}, '${quiz.explanation}', this)">${String.fromCharCode(65+index)}) ${option}</button>`;
+            });
+            
+            quizHTML += `</div>`;
+            
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.innerHTML = quizHTML;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function checkAnswer(selected, correct, explanation, element) {
+            if (selected === correct) {
+                element.classList.add('correct-answer');
+                addMessage(`🎉 <b>Correct!</b><br><br>${explanation}`, 'bot');
+            } else {
+                element.classList.add('wrong-answer');
+                addMessage(`❌ <b>Not quite!</b><br><br>${explanation}`, 'bot');
+            }
+            
+            // Disable all options
+            const allOptions = element.parentElement.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => opt.disabled = true);
+        }
+        
+        function getBotResponse(message) {
+            const lowerMsg = message.toLowerCase();
+            
+            // Check for exact or partial matches
+            for (const [key, value] of Object.entries(responses)) {
+                if (lowerMsg.includes(key.toLowerCase()) || key.toLowerCase().includes(lowerMsg)) {
+                    // Build complete response with enhancements
+                    let completeResponse = value;
+                    
+                    // Add "Did You Know?" fact
+                    const randomFact = didYouKnowFacts[Math.floor(Math.random() * didYouKnowFacts.length)];
+                    completeResponse += `<div class="did-you-know">
+                        <div class="did-you-know-title">💡 Did You Know?</div>
+                        ${randomFact}
+                    </div>`;
+                    
+                    // Add related questions
+                    const related = relatedQuestions[key];
+                    if (related && related.length > 0) {
+                        completeResponse += `<div class="related-questions">
+                            <div class="related-questions-title">📚 Want to explore more?</div>`;
+                        related.forEach(q => {
+                            completeResponse += `<button class="related-btn" onclick="sendQuickMessage('${q}')">${q}</button>`;
+                        });
+                        completeResponse += `</div>`;
+                    }
+                    
+                    // Add quiz button if available
+                    if (quizzes[key]) {
+                        completeResponse += `<br><button class="related-btn" onclick="startQuiz('${key}')">🧠 Take a Quick Quiz!</button>`;
+                    }
+                    
+                    return completeResponse;
+                }
+            }
+            
+            // Default response
+            return `Great question! 🌟<br><br>
+About "<b>${message}</b>" - that's interesting, but I haven't learned about that topic yet!<br><br>
+<b>Topics I know about:</b><br>
+• 🌍 Planets & Dwarf Planets<br>
+• 🪐 Jupiter & Saturn Moons<br>
+• ⭐ Stars & Galaxies<br>
+• 🕳️ Black Holes & Neutron Stars<br>
+• 🌠 Exoplanets<br>
+• 🛸 Space Missions & Rockets<br>
+• 🌌 Nebulas & Supernovas<br>
+• ❄️ Kuiper Belt & Oort Cloud<br>
+• ⚫ Dark Matter & Dark Energy<br>
+• 🔭 ISS & Aurora Borealis<br>
+• ☄️ Asteroids, Comets & Meteorites<br><br>
+Check out <a href="https://www.youtube.com/@ScienceOfInfinity" target="_blank">Science of Infinity</a> on YouTube - they have amazing videos! 🚀`;
+        }
+    </script>
+</body>
+</html>
